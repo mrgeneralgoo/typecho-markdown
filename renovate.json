@@ -5,5 +5,17 @@
   ],
   "labels": [
     "dependencies"
+  ],
+  "packageRules": [
+    {
+      "matchManagers": [
+        "composer"
+      ],
+      "matchPackageNames": [
+        "phpunit/phpunit"
+      ],
+      "allowedVersions": "<12.0.0",
+      "description": "PHPUnit 12+ requires PHP >= 8.3; stay on 11.x while supporting PHP ^8.2"
+    }
   ]
 }
