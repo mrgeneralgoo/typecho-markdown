@@ -15,7 +15,7 @@ use Widget\Options;
  *
  * @author  mrgeneral
  * @package MarkdownParse
- * @version 2.8.0
+ * @version 2.8.1
  * @link    https://www.chengxiaobai.cn/
  */
 class Plugin implements PluginInterface
