@@ -96,21 +96,6 @@ jobs:
           echo "new_version=$NEW_VERSION" >> $GITHUB_OUTPUT
           echo "should_release=true" >> $GITHUB_OUTPUT
 
-      - name: Update Plugin.php version
-        if: steps.bump.outputs.should_release == 'true'
-        run: |
-          sed -i "s/@version .*/@version ${{ steps.bump.outputs.new_version }}/" Plugin.php
-
-      - name: Commit and tag
-        if: steps.bump.outputs.should_release == 'true'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add Plugin.php
-          git commit -m "release: ${{ steps.bump.outputs.new_version }} [skip ci]"
-          git tag -a "${{ steps.bump.outputs.new_version }}" -m "release: ${{ steps.bump.outputs.new_version }}"
-          git push origin master --tags
-
       - name: Setup PHP
         if: steps.bump.outputs.should_release == 'true'
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
@@ -122,8 +107,13 @@ jobs:
       - name: Install Composer Dependencies
         if: steps.bump.outputs.should_release == 'true'
         run: |
-          composer check-platform-reqs
+          composer check-platform-reqs --no-dev
           composer install --no-dev --prefer-dist -o
+
+      - name: Update Plugin.php version
+        if: steps.bump.outputs.should_release == 'true'
+        run: |
+          sed -i "s/@version .*/@version ${{ steps.bump.outputs.new_version }}/" Plugin.php
 
       - name: Create vendor.phar
         if: steps.bump.outputs.should_release == 'true'
@@ -137,13 +127,23 @@ jobs:
       - name: Package Files
         if: steps.bump.outputs.should_release == 'true'
         run: |
-          rm -rf vendor/
+          rm -rf vendor/ temp/
           mkdir MarkdownParse
           mv vendor.phar MarkdownParse/
           cp LICENSE.md MarkdownParse/
           cp Plugin.php MarkdownParse/
           cp README.md MarkdownParse/
           zip -r MarkdownParse.zip MarkdownParse
+
+      - name: Commit and tag
+        if: steps.bump.outputs.should_release == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add Plugin.php
+          git commit -m "release: ${{ steps.bump.outputs.new_version }} [skip ci]"
+          git tag -a "${{ steps.bump.outputs.new_version }}" -m "release: ${{ steps.bump.outputs.new_version }}"
+          git push origin master --tags
 
       - name: Create Release
         if: steps.bump.outputs.should_release == 'true'
